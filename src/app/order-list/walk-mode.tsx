@@ -7,6 +7,7 @@ import {
   ChevronRightIcon,
   ImageOffIcon,
   MinusIcon,
+  PencilIcon,
   PlusIcon,
   RotateCcwIcon,
   XIcon,
@@ -37,6 +38,7 @@ export function WalkMode({
   lastBought,
   lineCount,
   onReview,
+  onEdit,
   onClose,
 }: {
   // Fixed when the walk starts, so an item doesn't vanish mid-walk.
@@ -50,6 +52,8 @@ export function WalkMode({
   lastBought: Record<string, LastBought>;
   lineCount: number;
   onReview: () => void;
+  // Leaves the walk for the item's dialog.
+  onEdit: (item: AssortmentRow) => void;
   onClose: () => void;
 }) {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -223,6 +227,7 @@ export function WalkMode({
           quantity={quantityOf(stop.item)}
           lastBought={stop.item.itemNo ? lastBought[stop.item.itemNo] : undefined}
           onAdjust={(delta) => onAdjust(stop.item, delta)}
+          onEdit={() => onEdit(stop.item)}
         />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 pb-[env(safe-area-inset-bottom)] text-center animate-in fade-in">
@@ -263,12 +268,14 @@ function ItemCard({
   quantity,
   lastBought,
   onAdjust,
+  onEdit,
 }: {
   stop: WalkStop;
   direction: "forward" | "back";
   quantity: number;
   lastBought: LastBought | undefined;
   onAdjust: (delta: number) => void;
+  onEdit: () => void;
 }) {
   const { item } = stop;
   const active = quantity > 0;
@@ -285,8 +292,16 @@ function ItemCard({
       </div>
 
       <div className="mt-4 text-center">
-        <h2 className="line-clamp-2 text-2xl leading-tight font-semibold">
+        <h2 className="text-2xl leading-tight font-semibold">
           {item.name}
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Edit ${item.name}`}
+            className="ml-1.5 inline-flex size-8 translate-y-0.5 items-center justify-center rounded-md align-baseline text-muted-foreground/60 hover:bg-muted hover:text-foreground"
+          >
+            <PencilIcon className="size-4" />
+          </button>
         </h2>
         <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {item.special && <SpecialBadge />}

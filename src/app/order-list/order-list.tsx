@@ -642,6 +642,10 @@ export function OrderList({
           lastBought={lastBought}
           lineCount={lineCount}
           onReview={() => startTransition(goToReview)}
+          onEdit={(item) => {
+            setWalkStops(null);
+            setDialog({ mode: "edit", itemId: item.id });
+          }}
           onClose={() => setWalkStops(null)}
         />
       )}
