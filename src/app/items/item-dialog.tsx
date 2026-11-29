@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeftIcon,
   BanknoteIcon,
   Loader2Icon,
   PackageIcon,
@@ -33,6 +34,7 @@ import {
 import type { ItemDialogData } from "@/lib/items/queries";
 import {
   advicePrice,
+  margin,
   portionCost,
   portionsPerUnit,
   roundPrice,
@@ -72,6 +74,8 @@ export type ItemDialogState =
 
 const isNumber = (text: string) =>
   text.trim() === "" || parseTypedNumber(text) !== null;
+
+const roundCents = (value: number) => Math.round(value * 100) / 100;
 
 // What a field saves as. One left alone keeps exactly what is stored: the form
 // shows it rounded, and changing an item's name shouldn't change its cost.
@@ -225,6 +229,7 @@ function ItemForm({
   const [vat, setVat] = useState(
     item?.vatRate != null ? String(item.vatRate) : DEFAULT_VAT,
   );
+  const [salePrice, setSalePrice] = useState(formatInputPrice(item?.salePrice));
 
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -266,6 +271,22 @@ function ItemForm({
   const cost = pricingCategory ? portionCost(input, pricingCategory) : null;
   const advice =
     pricingCategory && cost != null ? advicePrice(cost, pricingCategory) : null;
+  const adviceRounded =
+    advice != null ? roundPrice(advice, priceRounding) : null;
+
+  // The sale price as typed: null when empty, undefined while not a price.
+  const storedPrice = item?.salePrice ?? null;
+  const typedPrice =
+    salePrice.trim() === ""
+      ? null
+      : (() => {
+          const price = parseTypedNumber(salePrice);
+          return price == null || price < 0 ? undefined : roundCents(price);
+        })();
+  const priceChanged = typedPrice !== undefined && typedPrice !== storedPrice;
+  const canUseAdvice =
+    adviceRounded != null &&
+    (typedPrice == null || Math.abs(adviceRounded - typedPrice) >= 0.005);
 
   function applySuggestion() {
     if (suggestion.unitVolume != null) {
@@ -304,6 +325,10 @@ function ItemForm({
       toast.error(`${notANumber[0]} is not a number.`);
       return;
     }
+    if (typedPrice === undefined) {
+      toast.error("Sale price is not a price.");
+      return;
+    }
 
     const supplierProductId = product
       ? product.id
@@ -334,6 +359,7 @@ function ItemForm({
         vatRate: input.vatRate,
         manualPurchasePrice: fieldValue(manualPrice, item?.manualPurchasePrice),
         purchaseSource: source.trim() || null,
+        salePrice: priceChanged ? typedPrice : undefined,
       });
       if (result.ok) {
         toast.success(item ? "Item saved" : "Item added");
@@ -684,19 +710,49 @@ function ItemForm({
               <div>
                 <p className="text-xs text-muted-foreground">Advice</p>
                 <p className="font-medium tabular-nums">
-                  {advice != null
-                    ? formatPrice(roundPrice(advice, priceRounding))
-                    : "—"}
+                  {formatPrice(adviceRounded)}
                 </p>
               </div>
-              {item && (
-                <div>
-                  <p className="text-xs text-muted-foreground">Current price</p>
-                  <p className="font-medium tabular-nums">
-                    {formatPrice(item.salePrice)}
-                  </p>
-                </div>
-              )}
+              <div>
+                <p className="text-xs text-muted-foreground">Margin</p>
+                <p className="font-medium tabular-nums">
+                  {formatPercent(
+                    typedPrice && cost != null ? margin(typedPrice, cost) : null,
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="item-sale">Sale price</Label>
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  id="item-sale"
+                  value={salePrice}
+                  onChange={(e) => setSalePrice(e.target.value)}
+                  inputMode="decimal"
+                  placeholder="—"
+                  className="w-28 text-right tabular-nums"
+                />
+                {canUseAdvice && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setSalePrice(formatInputPrice(adviceRounded))
+                    }
+                  >
+                    <ArrowLeftIcon />
+                    Use advice ({formatPrice(adviceRounded)})
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {item && priceChanged
+                  ? `Was ${formatPrice(storedPrice)}. The change goes into the history below when you save.`
+                  : "Per portion, including VAT."}
+              </p>
             </div>
 
             {data.usedIn.length > 0 && (

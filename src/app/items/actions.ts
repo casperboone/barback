@@ -13,6 +13,7 @@ import {
 import { getItemDialogData } from "@/lib/items/queries";
 import { revalidateItemScreens } from "@/lib/items/revalidate";
 import { nextCategoryPosition, nextItemPosition } from "@/lib/positions";
+import { setSalePrice } from "@/app/pricing/actions";
 
 function failure(error: unknown, fallback: string) {
   return {
@@ -59,6 +60,9 @@ const itemSchema = z.object({
   vatRate: fraction,
   manualPurchasePrice: optionalNumber,
   purchaseSource: z.string().trim().max(200).nullable(),
+  // Only sent when it changed: saving the same price again also accepts the
+  // current cost, which a save for another field shouldn't do by itself.
+  salePrice: optionalNumber.optional(),
 });
 
 export type ItemInput = z.input<typeof itemSchema>;
@@ -68,7 +72,7 @@ export async function saveItem(input: ItemInput) {
   if (!parsed.success) {
     return { ok: false as const, error: z.prettifyError(parsed.error) };
   }
-  const { id, newCategoryName, ...fields } = parsed.data;
+  const { id, newCategoryName, salePrice, ...fields } = parsed.data;
   const values = {
     ...fields,
     // Zero portions would only ever divide by zero.
@@ -84,6 +88,7 @@ export async function saveItem(input: ItemInput) {
       return { ok: false as const, error: "Choose a category." };
     }
 
+    let itemId = id;
     if (id) {
       await db
         .update(assortmentItems)
@@ -92,11 +97,27 @@ export async function saveItem(input: ItemInput) {
           and(eq(assortmentItems.id, id), eq(assortmentItems.kind, "product"))
         );
     } else {
-      await db.insert(assortmentItems).values({
-        ...values,
-        categoryId,
-        position: await nextItemPosition(categoryId),
-      });
+      const [created] = await db
+        .insert(assortmentItems)
+        .values({
+          ...values,
+          categoryId,
+          position: await nextItemPosition(categoryId),
+        })
+        .returning({ id: assortmentItems.id });
+      itemId = created.id;
+    }
+
+    // After the item itself, so the cost it records is the one just saved.
+    if (salePrice !== undefined && itemId) {
+      const priced = await setSalePrice(itemId, salePrice);
+      if (!priced.ok) {
+        revalidateItemScreens();
+        return {
+          ok: false as const,
+          error: `The item was saved, but its price was not: ${priced.error}`,
+        };
+      }
     }
 
     revalidateItemScreens();
