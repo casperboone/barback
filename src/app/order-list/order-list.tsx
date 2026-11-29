@@ -25,6 +25,7 @@ import {
   AlertTriangleIcon,
   ArrowRightIcon,
   CheckIcon,
+  FootprintsIcon,
   GripVerticalIcon,
   ListPlusIcon,
   MinusIcon,
@@ -77,6 +78,7 @@ import {
   updateNote,
 } from "./actions";
 import { OneOffDialog } from "./one-off-dialog";
+import { WalkMode, type WalkStop } from "./walk-mode";
 import { ItemDialog, type ItemDialogState } from "@/app/items/item-dialog";
 
 const SAVE_DEBOUNCE_MS = 300;
@@ -120,6 +122,9 @@ export function OrderList({
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [oneOffAmounts, setOneOffAmounts] = useState<Record<number, number>>({});
   const [addingOneOff, setAddingOneOff] = useState(false);
+  // The items to walk past one by one, fixed when the walk starts.
+  const [walkStops, setWalkStops] = useState<WalkStop[] | null>(null);
+  const [walkIndex, setWalkIndex] = useState(0);
   // Local order, applied on top of the server's until it catches up.
   const [categoryOrder, setCategoryOrder] = useState<number[] | null>(null);
   const [itemOrder, setItemOrder] = useState<Record<number, number[]>>({});
@@ -281,28 +286,38 @@ export function OrderList({
 
   // Apply the local order on top of what the server sent.
   const source = view === "archived" ? archived : categories;
-  const ordered = useMemo(() => {
-    const rank = (ids: number[] | undefined, id: number) => {
-      const index = ids?.indexOf(id) ?? -1;
-      return index === -1 ? Number.MAX_SAFE_INTEGER : index;
-    };
-    const list = categoryOrder
-      ? [...source].sort(
-          (a, b) => rank(categoryOrder, a.id) - rank(categoryOrder, b.id),
-        )
-      : source;
-    return list.map((category) => {
-      const ids = itemOrder[category.id];
-      return ids
-        ? {
-            ...category,
-            items: [...category.items].sort(
-              (a, b) => rank(ids, a.id) - rank(ids, b.id),
-            ),
-          }
-        : category;
-    });
-  }, [source, categoryOrder, itemOrder]);
+  const ordered = useMemo(
+    () => applyOrder(source, categoryOrder, itemOrder),
+    [source, categoryOrder, itemOrder],
+  );
+
+  // Every active item in list order, specials filter included, but not the
+  // search or the "to order" tab: the point is to walk past all of it.
+  function startWalk() {
+    const stops = applyOrder(categories, categoryOrder, itemOrder).flatMap(
+      (category) =>
+        category.items
+          .filter(
+            (item) =>
+              item.kind === "product" &&
+              matchesSpecials(item.special, specials),
+          )
+          .map((item) => ({ item, categoryName: category.name })),
+    );
+    // Carry on where the last walk stopped, if it's the same walk.
+    const sameWalk =
+      walkStops?.length === stops.length &&
+      walkStops.every((stop, i) => stop.item.id === stops[i].item.id);
+    if (!sameWalk || walkIndex >= stops.length) setWalkIndex(0);
+    setWalkStops(stops);
+  }
+
+  async function goToReview() {
+    // The review reads the order from the server, so the last taps have to
+    // be there first.
+    await savePendingNow();
+    router.push(`/order-list/review?order=${orderId.current}`);
+  }
 
   const term = search.trim().toLowerCase();
   const visible = ordered
@@ -421,6 +436,12 @@ export function OrderList({
           </p>
         </div>
         <div className="flex gap-2">
+          {!reordering && (
+            <Button variant="outline" onClick={startWalk}>
+              <FootprintsIcon />
+              Walk
+            </Button>
+          )}
           <Button
             variant={reordering ? "default" : "outline"}
             onClick={() => setReordering((value) => !value)}
@@ -596,12 +617,7 @@ export function OrderList({
         <OrderSummaryBar
           lines={lineCount}
           total={orderTotal}
-          onReview={async () => {
-            // The review reads the order from the server, so the last taps
-            // have to be there first.
-            await savePendingNow();
-            router.push(`/order-list/review?order=${orderId.current}`);
-          }}
+          onReview={goToReview}
           onClear={async () => {
             await savePendingNow();
             if (orderId.current == null) return;
@@ -613,6 +629,20 @@ export function OrderList({
               toast.error(result.error);
             }
           }}
+        />
+      )}
+
+      {walkStops && (
+        <WalkMode
+          stops={walkStops}
+          index={walkIndex}
+          onIndexChange={setWalkIndex}
+          quantityOf={quantityOf}
+          onAdjust={adjustQuantity}
+          lastBought={lastBought}
+          lineCount={lineCount}
+          onReview={() => startTransition(goToReview)}
+          onClose={() => setWalkStops(null)}
         />
       )}
 
@@ -636,6 +666,33 @@ export function OrderList({
       />
     </div>
   );
+}
+
+function applyOrder(
+  categories: AssortmentCategoryWithItems[],
+  categoryOrder: number[] | null,
+  itemOrder: Record<number, number[]>,
+) {
+  const rank = (ids: number[] | undefined, id: number) => {
+    const index = ids?.indexOf(id) ?? -1;
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  const list = categoryOrder
+    ? [...categories].sort(
+        (a, b) => rank(categoryOrder, a.id) - rank(categoryOrder, b.id),
+      )
+    : categories;
+  return list.map((category) => {
+    const ids = itemOrder[category.id];
+    return ids
+      ? {
+          ...category,
+          items: [...category.items].sort(
+            (a, b) => rank(ids, a.id) - rank(ids, b.id),
+          ),
+        }
+      : category;
+  });
 }
 
 function CategorySection({
