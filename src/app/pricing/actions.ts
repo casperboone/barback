@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
@@ -12,7 +12,7 @@ import {
   salePriceChanges,
 } from "@/db/schema";
 import { nextCategoryPosition } from "@/lib/positions";
-import { getPricingItem } from "@/lib/pricing/queries";
+import { getPricingItem, getSalePriceHistory } from "@/lib/pricing/queries";
 
 function failure(error: unknown, fallback: string) {
   return {
@@ -82,6 +82,62 @@ export async function setSalePrice(itemId: number, price: number | null) {
     return { ok: true as const };
   } catch (error) {
     return failure(error, "Could not save the price.");
+  }
+}
+
+// Takes a price change out of the history, for a price that was only tried
+// out. The change after it then starts from the price before it, so the
+// history still adds up; when that leaves it changing nothing, it goes too.
+// So undoing an experiment and then deleting it removes both. The newest
+// change is the price the item has now, so that one stays: change the price
+// instead. Returns what's left, for screens that hold the history themselves.
+export async function deleteSalePriceChange(changeId: number) {
+  try {
+    const change = await db.query.salePriceChanges.findFirst({
+      where: eq(salePriceChanges.id, changeId),
+    });
+    if (!change) {
+      return { ok: false as const, error: "That change is already gone." };
+    }
+
+    const changes = await db
+      .select()
+      .from(salePriceChanges)
+      .where(eq(salePriceChanges.itemId, change.itemId))
+      .orderBy(asc(salePriceChanges.createdAt), asc(salePriceChanges.id));
+    const index = changes.findIndex((candidate) => candidate.id === changeId);
+    const next = changes[index + 1];
+    if (!next) {
+      return {
+        ok: false as const,
+        error: "This is the current price. Change the price instead.",
+      };
+    }
+
+    const nextChangesNothing = next.newPrice === change.oldPrice;
+    await db.batch([
+      nextChangesNothing
+        ? db
+            .delete(salePriceChanges)
+            .where(inArray(salePriceChanges.id, [change.id, next.id]))
+        : db.delete(salePriceChanges).where(eq(salePriceChanges.id, change.id)),
+      ...(nextChangesNothing
+        ? []
+        : [
+            db
+              .update(salePriceChanges)
+              .set({ oldPrice: change.oldPrice })
+              .where(eq(salePriceChanges.id, next.id)),
+          ]),
+    ]);
+
+    revalidate();
+    return {
+      ok: true as const,
+      history: await getSalePriceHistory(change.itemId),
+    };
+  } catch (error) {
+    return failure(error, "Could not delete the change.");
   }
 }
 
