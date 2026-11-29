@@ -23,8 +23,11 @@ import { cn } from "@/lib/utils";
 
 export type WalkStop = { item: AssortmentRow; categoryName: string };
 
-// How far a finger has to travel sideways before it counts as a swipe.
-const SWIPE_PX = 60;
+// A swipe is a sideways move of this far, or a quick flick of a shorter
+// distance. Anything less is a tap that wobbled.
+const SWIPE_PX = 30;
+const FLICK_PX = 12;
+const FLICK_MS = 250;
 
 // One item at a time, full screen, for walking past the shelves with a phone:
 // big − and +, and Next (or a swipe) to move on. Amounts save the same way as
@@ -57,7 +60,9 @@ export function WalkMode({
   onClose: () => void;
 }) {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const touchStart = useRef<{ x: number; y: number; at: number } | null>(
+    null,
+  );
   const atEnd = index >= stops.length;
   const stop = atEnd ? null : stops[index];
 
@@ -141,7 +146,7 @@ export function WalkMode({
       aria-label="Walk through the order list"
       onTouchStart={(e) => {
         const t = e.touches[0];
-        touchStart.current = { x: t.clientX, y: t.clientY };
+        touchStart.current = { x: t.clientX, y: t.clientY, at: e.timeStamp };
       }}
       onTouchEnd={(e) => {
         const start = touchStart.current;
@@ -150,7 +155,11 @@ export function WalkMode({
         const t = e.changedTouches[0];
         const dx = t.clientX - start.x;
         const dy = t.clientY - start.y;
-        if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        const distance = Math.abs(dx);
+        const flick =
+          distance >= FLICK_PX && e.timeStamp - start.at <= FLICK_MS;
+        // Mostly sideways, so a vertical nudge doesn't skip an item.
+        if ((distance < SWIPE_PX && !flick) || distance <= Math.abs(dy)) return;
         go(dx < 0 ? index + 1 : index - 1);
       }}
     >
