@@ -3,6 +3,12 @@
   "configurations": [
     {
       "name": "dev",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["MY_DWH_CLIENT_ID=", "MY_DWH_CLIENT_SECRET=", "npm", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "dev-auth",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
