@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { PurchaseDocumentTable } from "@/app/financials/purchase-history/purchase-document-table";
 import { SalePriceHistoryList } from "@/app/pricing/sale-price-history";
 import { HistoryChart } from "./history-chart";
+import { SalePriceField } from "./sale-price-field";
 
 // Always read the database at request time instead of prerendering at build.
 export const dynamic = "force-dynamic";
@@ -356,8 +357,14 @@ function PricingSection({ detail }: { detail: Detail }) {
       }
     >
       <Facts>
-        <Fact label="Sale price">
-          {tone ? (
+        {/* Archived items can't be priced; the action refuses them. */}
+        <Fact
+          label="Sale price"
+          className={cn(!item.archivedAt && "col-span-full")}
+        >
+          {!item.archivedAt ? (
+            <SalePriceField row={row} tone={tone} />
+          ) : tone ? (
             <span
               title={tone.title}
               className={cn("rounded border px-1.5 py-0.5", tone.className)}
