@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RotateCwIcon, TriangleAlertIcon } from "lucide-react";
 import { AuthNotice } from "../auth-notice";
 
 export const metadata: Metadata = { title: "Couldn't log in" };
@@ -19,8 +20,17 @@ export default async function LoginErrorPage({
 
   return (
     <AuthNotice
+      icon={TriangleAlertIcon}
+      tone="warning"
       title="Couldn't log in"
-      actions={[{ href: "/auth/login", label: "Try again", primary: true }]}
+      actions={[
+        {
+          href: "/auth/login",
+          label: "Try again",
+          icon: RotateCwIcon,
+          primary: true,
+        },
+      ]}
     >
       <p>{message}</p>
     </AuthNotice>

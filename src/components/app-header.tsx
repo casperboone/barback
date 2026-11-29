@@ -2,32 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BellIcon,
-  BookOpenIcon,
-  ClipboardListIcon,
-  FileUpIcon,
-  PackageIcon,
-  TagIcon,
-  TruckIcon,
-  WalletIcon,
-} from "lucide-react";
+import { PackageIcon } from "lucide-react";
 import { MemberMenu } from "@/components/member-menu";
 import { ScrollRow } from "@/components/scroll-row";
 import type { Member } from "@/lib/auth/member";
+import { NAV } from "@/lib/nav";
 import { findActiveHref } from "@/lib/section-nav";
 import { cn } from "@/lib/utils";
-
-const NAV = [
-  { href: "/order-list", label: "Order list", icon: ClipboardListIcon },
-  { href: "/orders", label: "Orders", icon: TruckIcon },
-  { href: "/pricing", label: "Pricing", icon: TagIcon },
-  { href: "/catalog", label: "Catalog", icon: BookOpenIcon },
-  { href: "/financials", label: "Rust Financials", icon: WalletIcon },
-  { href: "/imports", label: "Imports", icon: FileUpIcon },
-  // What needs doing, from all of the above.
-  { href: "/attention", label: "Attention", icon: BellIcon },
-];
 
 export function AppHeader({ member }: { member: Member | null }) {
   const pathname = usePathname();

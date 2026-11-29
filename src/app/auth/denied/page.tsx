@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UserXIcon } from "lucide-react";
 import { AuthNotice } from "../auth-notice";
 
 export const metadata: Metadata = { title: "Active members only" };
@@ -6,6 +7,8 @@ export const metadata: Metadata = { title: "Active members only" };
 export default function DeniedPage() {
   return (
     <AuthNotice
+      icon={UserXIcon}
+      tone="warning"
       title="Only members with an active membership can log in"
       actions={[
         {
