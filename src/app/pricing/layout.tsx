@@ -1,10 +1,6 @@
 import { SectionBar } from "@/components/section-tabs";
+import { sectionPages } from "@/lib/nav";
 
-const SECTIONS = [
-  { href: "/pricing", label: "Prices" },
-  { href: "/pricing/calculator", label: "Calculator" },
-  { href: "/pricing/categories", label: "Categories & settings" },
-];
 
 // Pricing works on the same assortment items as ordering, but on its own
 // pages: what we charge changes far less often than what we order.
@@ -15,7 +11,7 @@ export default function PricingLayout({
 }) {
   return (
     <>
-      <SectionBar label="Pricing" sections={SECTIONS} />
+      <SectionBar label="Pricing" sections={sectionPages("/pricing")} />
       {children}
     </>
   );

@@ -1,3 +1,4 @@
+import { DocumentSync } from "@/components/document-sync";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -131,11 +132,14 @@ export default async function OrdersPage() {
 
   return (
     <div className="space-y-4 pb-12">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
-        <p className="text-sm text-muted-foreground">
-          What we set out to buy, and what came of it at Rust.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="max-w-2xl min-w-0 flex-1 basis-72">
+          <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
+          <p className="text-sm text-muted-foreground">
+            What we set out to buy, and what came of it at Rust.
+          </p>
+        </div>
+        <DocumentSync />
       </div>
 
       {drafts.length === 0 && tracked.length === 0 && (

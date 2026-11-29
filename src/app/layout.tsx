@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppHeader } from "@/components/app-header";
+import { AppSidebar } from "@/components/app-sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getCurrentMember } from "@/lib/auth/member";
@@ -28,8 +29,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col overflow-x-clip bg-muted/30">
+      {/* The fixed sidebar leaves the rest of the page its own room. */}
+      <body className="flex min-h-full flex-col overflow-x-clip bg-muted/30 md:has-[[data-app-sidebar]]:pl-60">
         <TooltipProvider>
+          <AppSidebar member={member} />
           <AppHeader member={member} />
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
             {children}

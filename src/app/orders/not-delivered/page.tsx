@@ -1,3 +1,4 @@
+import { DocumentSync } from "@/components/document-sync";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { getNotDelivered } from "@/lib/orders/queries";
@@ -18,12 +19,15 @@ export default async function NotDeliveredPage() {
 
   return (
     <div className="space-y-4 pb-12">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Not delivered</h1>
-        <p className="text-sm text-muted-foreground">
-          What we ordered that isn&apos;t on the invoice. A line shows up once
-          its Rust order is invoiced and off the open list.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="max-w-2xl min-w-0 flex-1 basis-72">
+          <h1 className="text-2xl font-semibold tracking-tight">Not delivered</h1>
+          <p className="text-sm text-muted-foreground">
+            What we ordered that isn&apos;t on the invoice. A line shows up once
+            its Rust order is invoiced and off the open list.
+          </p>
+        </div>
+        <DocumentSync />
       </div>
 
       {nothing && (

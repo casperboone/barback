@@ -1,9 +1,10 @@
+import { DocumentSync } from "@/components/document-sync";
 import { listDocuments } from "@/lib/products/documents";
 import { DocumentList } from "../document-list";
 
 export const dynamic = "force-dynamic";
 
-// The layout's invoice import runs as a server action from this page, and
+// The header's invoice import runs as a server action from this page, and
 // maxDuration applies per page, so it gets the platform maximum here too.
 export const maxDuration = 60;
 export const metadata = { title: "Placed orders" };
@@ -25,12 +26,15 @@ export default async function OrdersPage(
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Placed orders</h1>
-        <p className="text-sm text-muted-foreground">
-          Orders placed but not invoiced yet. They already carry their line
-          discounts, and disappear here once their invoice arrives.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="max-w-2xl min-w-0 flex-1 basis-72">
+          <h1 className="text-2xl font-semibold tracking-tight">Placed orders</h1>
+          <p className="text-sm text-muted-foreground">
+            Orders placed but not invoiced yet. They already carry their line
+            discounts, and disappear here once their invoice arrives.
+          </p>
+        </div>
+        <DocumentSync showOverdue />
       </div>
 
       <DocumentList

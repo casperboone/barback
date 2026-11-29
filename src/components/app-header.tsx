@@ -20,7 +20,13 @@ export function AppHeader({ member }: { member: Member | null }) {
   );
 
   return (
-    <header className="border-b border-black/10 bg-brand text-brand-foreground">
+    <header
+      className={cn(
+        "border-b border-black/10 bg-brand text-brand-foreground",
+        // The sidebar takes over on a wider screen.
+        !loggedOutPage && "md:hidden",
+      )}
+    >
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6">
         {/* The logo and the menu share the room on either side equally, so the
             links sit in the middle of the bar. */}

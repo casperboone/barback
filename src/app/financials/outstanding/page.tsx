@@ -1,3 +1,4 @@
+import { DocumentSync } from "@/components/document-sync";
 import Link from "next/link";
 import { AlertTriangleIcon, FileTextIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-// The layout's invoice import runs as a server action from this page, and
+// The header's invoice import runs as a server action from this page, and
 // maxDuration applies per page, so it gets the platform maximum here too.
 export const maxDuration = 60;
 export const metadata = { title: "Outstanding" };
@@ -30,13 +31,16 @@ export default async function OutstandingPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Outstanding</h1>
-        <p className="text-sm text-muted-foreground">
-          What the supplier is still waiting for, and the credit notes that
-          have not been settled against it. Amounts include VAT. Refreshed
-          with every document import.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="max-w-2xl min-w-0 flex-1 basis-72">
+          <h1 className="text-2xl font-semibold tracking-tight">Outstanding</h1>
+          <p className="text-sm text-muted-foreground">
+            What the supplier is still waiting for, and the credit notes that
+            have not been settled against it. Amounts include VAT. Refreshed
+            with every document import.
+          </p>
+        </div>
+        <DocumentSync showOverdue />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

@@ -1103,7 +1103,7 @@ function OrderSummaryBar({
   const [pending, startTransition] = useTransition();
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur md:left-60">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <div className="text-sm">
           <strong>{lines}</strong> item{lines === 1 ? "" : "s"} to order

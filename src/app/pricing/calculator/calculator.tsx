@@ -449,7 +449,7 @@ export function Calculator({
       </div>
 
       {/* On a phone the results sit below the form; keep the answer in view. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-2.5 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-2.5 backdrop-blur md:left-60 lg:hidden">
         <div className="flex items-center justify-between gap-3 text-sm tabular-nums">
           <div>
             <p className="text-xs text-muted-foreground">Cost / portion</p>

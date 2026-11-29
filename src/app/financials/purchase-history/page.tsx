@@ -1,3 +1,4 @@
+import { DocumentSync } from "@/components/document-sync";
 import Link from "next/link";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon } from "lucide-react";
 import { PurchaseRows } from "./purchase-rows";
@@ -22,7 +23,7 @@ import { cn } from "@/lib/utils";
 // Always read the database at request time instead of prerendering at build.
 export const dynamic = "force-dynamic";
 
-// The layout's invoice import runs as a server action from this page, and
+// The header's invoice import runs as a server action from this page, and
 // maxDuration applies per page, so it gets the platform maximum here too.
 export const maxDuration = 60;
 
@@ -109,8 +110,8 @@ export default async function PurchaseHistoryPage(
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="max-w-2xl min-w-0 flex-1 basis-72">
           <h1 className="text-2xl font-semibold tracking-tight">
             Purchase History
           </h1>
@@ -118,27 +119,28 @@ export default async function PurchaseHistoryPage(
             What we bought per year, from the invoices and credit notes at Rust
             Food. Amounts exclude VAT.
           </p>
-        </div>
-        <Link
-          href={href({ deposits: includeDeposits ? null : "1" })}
-          className={cn(
-            "flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm transition-colors",
-            includeDeposits
-              ? "bg-background font-medium"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-          scroll={false}
-        >
-          <span
+          <Link
+            href={href({ deposits: includeDeposits ? null : "1" })}
             className={cn(
-              "flex size-4 items-center justify-center rounded border",
-              includeDeposits && "bg-brand text-brand-foreground",
+              "mt-3 flex w-fit items-center gap-2 rounded-md border px-3 py-1.5 text-sm transition-colors",
+              includeDeposits
+                ? "bg-background font-medium"
+                : "text-muted-foreground hover:text-foreground",
             )}
+            scroll={false}
           >
-            {includeDeposits && <CheckIcon className="size-3" />}
-          </span>
-          Count deposits
-        </Link>
+            <span
+              className={cn(
+                "flex size-4 items-center justify-center rounded border",
+                includeDeposits && "bg-brand text-brand-foreground",
+              )}
+            >
+              {includeDeposits && <CheckIcon className="size-3" />}
+            </span>
+            Count deposits
+          </Link>
+        </div>
+        <DocumentSync showOverdue />
       </div>
 
       <section className="overflow-hidden rounded-lg border bg-background">

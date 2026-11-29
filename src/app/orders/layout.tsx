@@ -1,37 +1,29 @@
-import { ImportButton } from "@/components/import-button";
 import { SectionBar } from "@/components/section-tabs";
-import { SyncStatusLine } from "@/components/sync-status-line";
+import { sectionPages } from "@/lib/nav";
 import { getNotDelivered } from "@/lib/orders/queries";
-import { getSyncStatus } from "@/lib/products/queries";
 
-// The import is what makes Rust's orders and invoices show up here. It only
-// runs when you press it.
+// The import that makes Rust's orders and invoices show up here sits in each
+// page's header.
 export default async function OrdersLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [status, notDelivered] = await Promise.all([
-    getSyncStatus("documents"),
-    getNotDelivered(),
-  ]);
+  const notDelivered = await getNotDelivered();
 
   return (
     <>
       <SectionBar
         label="Orders"
-        sections={[
-          { href: "/orders", label: "Overview" },
-          {
-            href: "/orders/not-delivered",
-            label: "Not delivered",
-            count: notDelivered.lines.length + notDelivered.overdue.length,
-          },
-        ]}
-      >
-        <SyncStatusLine status={status} className="text-xs" />
-        <ImportButton kind="documents" running={status.running} compact />
-      </SectionBar>
+        sections={sectionPages("/orders").map((page) =>
+          page.href === "/orders/not-delivered"
+            ? {
+                ...page,
+                count: notDelivered.lines.length + notDelivered.overdue.length,
+              }
+            : page,
+        )}
+      />
       {children}
     </>
   );

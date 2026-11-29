@@ -28,7 +28,9 @@ function TabUnderline({ active }: { active: boolean }) {
 }
 
 // The pages of a section, attached to the app header: a bar across the whole
-// window, with anything that goes for the whole section on the right.
+// window, with anything that goes for the whole section on the right. From md
+// up the sidebar lists the pages, so the bar only keeps that right side, and
+// goes away when there is nothing on it.
 export function SectionBar({
   label,
   sections,
@@ -45,10 +47,15 @@ export function SectionBar({
   );
 
   return (
-    <div className="relative isolate -mt-6 mb-6 lg:flex lg:items-center lg:justify-between lg:gap-6 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-b before:border-border before:bg-background">
+    <div
+      className={cn(
+        "relative isolate -mt-6 mb-6 lg:flex lg:items-center lg:justify-end lg:gap-6 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-b before:border-border before:bg-background",
+        !children && "md:hidden",
+      )}
+    >
       <div
         className={cn(
-          "relative min-w-0",
+          "relative min-w-0 md:hidden",
           children &&
             "after:absolute after:bottom-0 after:left-1/2 after:h-px after:w-screen after:-translate-x-1/2 after:bg-border lg:after:hidden",
         )}
@@ -86,7 +93,7 @@ export function SectionBar({
         </nav>
       </div>
       {children && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 [&>:last-child]:ml-auto">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 md:justify-end [&>:last-child]:ml-auto md:[&>:last-child]:ml-0">
           {children}
         </div>
       )}
