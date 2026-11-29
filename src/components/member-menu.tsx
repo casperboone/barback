@@ -20,7 +20,8 @@ export function MemberMenu({ member }: { member: Member }) {
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground"
+            // It sits in the colored top bar.
+            className="font-medium text-brand-foreground/80 hover:bg-white/10 hover:text-brand-foreground aria-expanded:bg-white/15 aria-expanded:text-brand-foreground dark:hover:bg-white/10"
             aria-label={`${name}: account`}
           />
         }
