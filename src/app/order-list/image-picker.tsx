@@ -234,7 +234,7 @@ export function ImagePicker({
                 disabled={saving}
                 title={`${candidate.title} (${candidate.source})`}
                 className={cn(
-                  "flex aspect-square w-full items-center justify-center overflow-hidden rounded-md border bg-white p-1 transition-colors hover:border-primary",
+                  "flex aspect-square w-full items-center justify-center overflow-hidden rounded-md border bg-white p-1 transition-colors hover:border-brand",
                   saving && "opacity-50"
                 )}
               >

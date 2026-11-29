@@ -110,7 +110,7 @@ export function BalanceChart({ histories }: { histories: BalanceHistory[] }) {
           >
             <polygon
               points={areaPoints}
-              className="fill-emerald-500/10 dark:fill-emerald-400/10"
+              className="fill-brand/10"
             />
             <polyline
               points={linePoints}
@@ -119,7 +119,7 @@ export function BalanceChart({ histories }: { histories: BalanceHistory[] }) {
               strokeLinejoin="round"
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
-              className="stroke-emerald-600 dark:stroke-emerald-400"
+              className="stroke-brand"
             />
           </svg>
 
@@ -144,10 +144,8 @@ export function BalanceChart({ histories }: { histories: BalanceHistory[] }) {
                     // In HTML rather than the stretched SVG, so it stays round.
                     <div
                       className={cn(
-                        "absolute left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rounded-full ring-2 ring-background",
-                        isActive
-                          ? "size-2.5 bg-emerald-700 dark:bg-emerald-300"
-                          : "bg-emerald-600 dark:bg-emerald-400",
+                        "absolute left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-brand ring-2 ring-background",
+                        isActive && "size-2.5",
                       )}
                       style={{ bottom: `${pct(bucket.balance)}%` }}
                     />

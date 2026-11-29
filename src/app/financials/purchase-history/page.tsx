@@ -132,7 +132,7 @@ export default async function PurchaseHistoryPage(
           <span
             className={cn(
               "flex size-4 items-center justify-center rounded border",
-              includeDeposits && "bg-primary text-primary-foreground",
+              includeDeposits && "bg-brand text-brand-foreground",
             )}
           >
             {includeDeposits && <CheckIcon className="size-3" />}
@@ -180,7 +180,7 @@ export default async function PurchaseHistoryPage(
                 key={year.year}
                 className={cn(
                   "relative",
-                  year.year === selectedYear && "bg-primary/5",
+                  year.year === selectedYear && "bg-brand/5",
                 )}
               >
                 <TableCell className="font-medium">
@@ -210,7 +210,7 @@ export default async function PurchaseHistoryPage(
                   <div className="flex items-center justify-end gap-2">
                     <span
                       aria-hidden
-                      className="h-1.5 rounded-full bg-primary/30"
+                      className="h-1.5 rounded-full bg-brand/30"
                       style={{
                         width: `${Math.round((Math.abs(year.total) / biggestYear) * 60)}px`,
                       }}

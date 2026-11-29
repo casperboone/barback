@@ -18,9 +18,9 @@ function TabUnderline({ active }: { active: boolean }) {
       className={cn(
         "absolute inset-x-3 bottom-0 h-0.5 rounded-full transition-colors",
         active
-          ? "bg-foreground"
+          ? "bg-brand"
           : pending
-            ? "animate-pulse bg-foreground/50"
+            ? "animate-pulse bg-brand/50"
             : "group-hover/tab:bg-border",
       )}
     />

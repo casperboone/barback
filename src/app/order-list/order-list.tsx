@@ -763,7 +763,7 @@ function ItemRow({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         "flex items-center gap-2 px-2 py-2 sm:gap-3 sm:px-3",
-        active && !reordering && "bg-primary/5",
+        active && !reordering && "bg-brand/5",
         isDragging && "relative z-10 bg-background shadow-md",
       )}
     >
@@ -885,7 +885,7 @@ function ItemRow({
             aria-label={`Amount ${item.name}`}
             className={cn(
               "h-9 w-9 rounded-md border bg-background text-center text-sm tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-11",
-              active && "border-primary font-semibold",
+              active && "border-brand font-semibold",
             )}
           />
           <Button
@@ -915,7 +915,7 @@ function OneOffRow({
     <li
       className={cn(
         "flex items-center gap-2 px-2 py-2 sm:gap-3 sm:px-3",
-        quantity > 0 && "bg-primary/5",
+        quantity > 0 && "bg-brand/5",
       )}
     >
       <div className="min-w-0 flex-1">
@@ -957,7 +957,7 @@ function OneOffRow({
           aria-label={`Amount ${line.name}`}
           className={cn(
             "h-9 w-9 rounded-md border bg-background text-center text-sm tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-11",
-            quantity > 0 && "border-primary font-semibold",
+            quantity > 0 && "border-brand font-semibold",
           )}
         />
         <Button
