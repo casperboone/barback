@@ -723,7 +723,7 @@ function ItemForm({
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 rounded-lg bg-muted/50 p-3 text-sm">
+            <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3 text-sm sm:grid-cols-4">
               <div>
                 <p className="text-xs text-muted-foreground">Cost / portion</p>
                 <p className="font-medium tabular-nums">{formatPrice(cost)}</p>
@@ -739,6 +739,16 @@ function ItemForm({
                 <p className="font-medium tabular-nums">
                   {formatPercent(
                     typedPrice && cost != null ? margin(typedPrice, cost) : null,
+                  )}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  Profit / portion
+                </p>
+                <p className="font-medium tabular-nums">
+                  {formatPrice(
+                    typedPrice && cost != null ? typedPrice - cost : null,
                   )}
                 </p>
               </div>
