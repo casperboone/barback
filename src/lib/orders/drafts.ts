@@ -119,12 +119,18 @@ export type OneOff = {
   unitPrice: number | null;
   source: string | null;
   quantity: number;
+  // The catalog product behind the number, for making it a product.
+  product: {
+    id: number;
+    description: string;
+    imageStatus: "available" | "none" | null;
+  } | null;
 };
 
 // What's on the order without being on the list.
 export async function getOneOffs(orderId: number | null): Promise<OneOff[]> {
   if (orderId == null) return [];
-  return db
+  const rows = await db
     .select({
       id: orderLines.id,
       name: orderLines.name,
@@ -133,10 +139,27 @@ export async function getOneOffs(orderId: number | null): Promise<OneOff[]> {
       unitPrice: orderLines.unitPrice,
       source: orderLines.source,
       quantity: orderLines.quantity,
+      productId: supplierProducts.id,
+      productDescription: supplierProducts.description,
+      productImageStatus: supplierProducts.imageStatus,
     })
     .from(orderLines)
+    .leftJoin(supplierProducts, eq(supplierProducts.itemNo, orderLines.itemNo))
     .where(and(eq(orderLines.orderId, orderId), isNull(orderLines.itemId)))
     .orderBy(orderLines.id);
+  return rows.map(
+    ({ productId, productDescription, productImageStatus, ...line }) => ({
+      ...line,
+      product:
+        productId != null
+          ? {
+              id: productId,
+              description: productDescription!,
+              imageStatus: productImageStatus,
+            }
+          : null,
+    })
+  );
 }
 
 // How much of an item is on drafts, for its page.

@@ -29,6 +29,7 @@ import {
   GripVerticalIcon,
   ListPlusIcon,
   MinusIcon,
+  PackagePlusIcon,
   PlusIcon,
   SearchIcon,
   StickyNoteIcon,
@@ -522,6 +523,27 @@ export function OrderList({
                 line={line}
                 quantity={oneOffAmountOf(line)}
                 onChange={(value) => changeOneOff(line, value)}
+                onMakeProduct={() =>
+                  setDialog({
+                    mode: "create",
+                    fromOneOff: {
+                      lineId: line.id,
+                      name: line.name,
+                      source: line.source,
+                      product:
+                        line.product && line.itemNo
+                          ? {
+                              id: line.product.id,
+                              itemNo: line.itemNo,
+                              description: line.product.description,
+                              unitOfMeasure: line.unitOfMeasure,
+                              unitPrice: line.unitPrice,
+                              imageStatus: line.product.imageStatus,
+                            }
+                          : null,
+                    },
+                  })
+                }
               />
             ))}
           </ul>
@@ -967,10 +989,12 @@ function OneOffRow({
   line,
   quantity,
   onChange,
+  onMakeProduct,
 }: {
   line: OneOff;
   quantity: number;
   onChange: (quantity: number) => void;
+  onMakeProduct: () => void;
 }) {
   return (
     <li
@@ -995,6 +1019,16 @@ function OneOffRow({
           )}
         </div>
       </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-8 shrink-0 text-muted-foreground"
+        onClick={onMakeProduct}
+        title="Make it a product on the list"
+        aria-label={`Make "${line.name}" a product on the list`}
+      >
+        <PackagePlusIcon className="size-4" />
+      </Button>
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         <Button
           variant="outline"

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
@@ -63,6 +63,8 @@ const itemSchema = z.object({
   // Only sent when it changed: saving the same price again also accepts the
   // current cost, which a save for another field shouldn't do by itself.
   salePrice: optionalNumber.optional(),
+  // A one-off this new item was made from: its line moves onto the item.
+  fromOrderLineId: z.number().int().positive().optional(),
 });
 
 export type ItemInput = z.input<typeof itemSchema>;
@@ -72,7 +74,8 @@ export async function saveItem(input: ItemInput) {
   if (!parsed.success) {
     return { ok: false as const, error: z.prettifyError(parsed.error) };
   }
-  const { id, newCategoryName, salePrice, ...fields } = parsed.data;
+  const { id, newCategoryName, salePrice, fromOrderLineId, ...fields } =
+    parsed.data;
   const values = {
     ...fields,
     // Zero portions would only ever divide by zero.
@@ -106,6 +109,18 @@ export async function saveItem(input: ItemInput) {
         })
         .returning({ id: assortmentItems.id });
       itemId = created.id;
+
+      // The amount on the order stays; it now counts for the item instead, so
+      // the line drops off the one-offs. The review reads the item's own
+      // details, and sending copies those onto the line.
+      if (fromOrderLineId) {
+        await db
+          .update(orderLines)
+          .set({ itemId })
+          .where(
+            and(eq(orderLines.id, fromOrderLineId), isNull(orderLines.itemId))
+          );
+      }
     }
 
     // After the item itself, so the cost it records is the one just saved.

@@ -69,6 +69,13 @@ export type ItemDialogState =
       otherSupplier?: boolean;
       // Something we sell that's made of other items, like a gin-tonic.
       composite?: boolean;
+      // A one-off on the order that turns out to belong on the list.
+      fromOneOff?: {
+        lineId: number;
+        name: string;
+        source: string | null;
+        product: PickerProduct | null;
+      };
     }
   | { mode: "edit"; itemId: number; section?: "item" | "pricing" };
 
@@ -172,10 +179,11 @@ function ItemForm({
 }) {
   const { item, orderCategories, pricingCategories, priceRounding } = data;
   const otherSupplier = state.mode === "create" && !!state.otherSupplier;
+  const fromOneOff = state.mode === "create" ? state.fromOneOff : undefined;
   const startsAtPricing = state.mode === "edit" && state.section === "pricing";
 
   // Item.
-  const [name, setName] = useState(item?.name ?? "");
+  const [name, setName] = useState(item?.name ?? fromOneOff?.name ?? "");
   const [categoryId, setCategoryId] = useState(
     String(
       item?.categoryId ??
@@ -198,7 +206,7 @@ function ItemForm({
           unitPrice: item.unitPrice,
           imageStatus: item.imageStatus,
         }
-      : null,
+      : (fromOneOff?.product ?? null),
   );
   // Unlinking only happens when you press Unlink. Saving can never drop an
   // existing link by itself, whatever the form state looks like.
@@ -212,7 +220,9 @@ function ItemForm({
   const [manualPrice, setManualPrice] = useState(
     formatInputNumber(item?.manualPurchasePrice),
   );
-  const [source, setSource] = useState(item?.purchaseSource ?? "");
+  const [source, setSource] = useState(
+    item?.purchaseSource ?? fromOneOff?.source ?? "",
+  );
   const [unitVolume, setUnitVolume] = useState(
     formatInputNumber(item?.unitVolume),
   );
@@ -360,9 +370,16 @@ function ItemForm({
         manualPurchasePrice: fieldValue(manualPrice, item?.manualPurchasePrice),
         purchaseSource: source.trim() || null,
         salePrice: priceChanged ? typedPrice : undefined,
+        fromOrderLineId: fromOneOff?.lineId,
       });
       if (result.ok) {
-        toast.success(item ? "Item saved" : "Item added");
+        toast.success(
+          item
+            ? "Item saved"
+            : fromOneOff
+              ? "Moved to the list"
+              : "Item added",
+        );
         onClose();
       } else {
         toast.error(result.error);
@@ -376,18 +393,22 @@ function ItemForm({
         <DialogTitle className="pr-6 leading-snug break-words lg:pr-32">
           {item
             ? item.name
-            : otherSupplier
-              ? "Item from another supplier"
-              : "New item"}
+            : fromOneOff
+              ? "Make it a product"
+              : otherSupplier
+                ? "Item from another supplier"
+                : "New item"}
         </DialogTitle>
         <DialogDescription className="break-words">
           {item
             ? (item.supplierDescription ??
               item.purchaseSource ??
               "Not linked to a Rust Food product.")
-            : otherSupplier
-              ? "For what we buy somewhere other than Rust Food. It also shows on the order list, to order by hand."
-              : "The name is what you see while ordering. Link a catalog product to order it and to show its price."}
+            : fromOneOff
+              ? "It goes on the list for next time, and the amount on this order moves with it."
+              : otherSupplier
+                ? "For what we buy somewhere other than Rust Food. It also shows on the order list, to order by hand."
+                : "The name is what you see while ordering. Link a catalog product to order it and to show its price."}
         </DialogDescription>
         {/* Side by side there's nothing to jump to, so only the link stays,
             up next to the close button. */}
